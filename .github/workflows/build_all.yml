@@ -65,9 +65,18 @@ jobs:
           working-directory: ${{runner.workspace}}/build
           run: make VERBOSE=1 -j3
 
+        - name: Download prebuilt out-of-tree source modules
+          working-directory: ${{runner.workspace}}
+          run: |
+            mkdir -p external_modules
+            for mod in better_file_source readonly_rtltcp_source better_usrp_source; do
+              curl -fsSL -o external_modules/$mod.dylib "https://github.com/BUSH222/$mod/releases/latest/download/${mod}_macos-15-intel.dylib"
+            done
+            file external_modules/*.dylib
+
         - name: Create Archive
           working-directory: ${{runner.workspace}}
-          run: cd $GITHUB_WORKSPACE && sh make_macos_bundle.sh ${{runner.workspace}}/build ./SDR++.app && zip -r ${{runner.workspace}}/sdrpp_macos_intel.zip SDR++.app
+          run: cd $GITHUB_WORKSPACE && sh make_macos_bundle.sh ${{runner.workspace}}/build ./SDR++.app ${{runner.workspace}}/external_modules && zip -r ${{runner.workspace}}/sdrpp_macos_intel.zip SDR++.app
 
         - name: Save Archive
           uses: actions/upload-artifact@v4
@@ -125,9 +134,18 @@ jobs:
           working-directory: ${{runner.workspace}}/build
           run: make VERBOSE=1 -j3
 
+        - name: Download prebuilt out-of-tree source modules
+          working-directory: ${{runner.workspace}}
+          run: |
+            mkdir -p external_modules
+            for mod in better_file_source readonly_rtltcp_source better_usrp_source; do
+              curl -fsSL -o external_modules/$mod.dylib "https://github.com/BUSH222/$mod/releases/latest/download/${mod}_macos-15.dylib"
+            done
+            file external_modules/*.dylib
+
         - name: Create Archive
           working-directory: ${{runner.workspace}}
-          run: cd $GITHUB_WORKSPACE && sh make_macos_bundle.sh ${{runner.workspace}}/build ./SDR++.app && zip -r ${{runner.workspace}}/sdrpp_macos_arm.zip SDR++.app
+          run: cd $GITHUB_WORKSPACE && sh make_macos_bundle.sh ${{runner.workspace}}/build ./SDR++.app ${{runner.workspace}}/external_modules && zip -r ${{runner.workspace}}/sdrpp_macos_arm.zip SDR++.app
 
         - name: Save Archive
           uses: actions/upload-artifact@v4

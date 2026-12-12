@@ -4,6 +4,7 @@ set -e
 # ========================= Boilerplate =========================
 BUILD_DIR=$1
 BUNDLE=$2
+EXT_MODULES_DIR=$3
 
 source macos/bundle_utils.sh
 
@@ -51,6 +52,16 @@ bundle_install_binary $BUNDLE $BUNDLE/Contents/Plugins $BUILD_DIR/source_modules
 bundle_install_binary $BUNDLE $BUNDLE/Contents/Plugins $BUILD_DIR/source_modules/sdrpp_server_source/sdrpp_server_source.dylib
 bundle_install_binary $BUNDLE $BUNDLE/Contents/Plugins $BUILD_DIR/source_modules/spyserver_source/spyserver_source.dylib
 bundle_install_binary $BUNDLE $BUNDLE/Contents/Plugins $BUILD_DIR/source_modules/usrp_source/usrp_source.dylib
+
+# Prebuilt out-of-tree source modules (optional, directory passed as 3rd argument)
+if [ -n "$EXT_MODULES_DIR" ]; then
+    for EXT_MODULE in "$EXT_MODULES_DIR"/*.dylib; do
+        if [ ! -f "$EXT_MODULE" ]; then
+            continue
+        fi
+        bundle_install_binary $BUNDLE $BUNDLE/Contents/Plugins "$EXT_MODULE"
+    done
+fi
 
 # Sink modules
 bundle_install_binary $BUNDLE $BUNDLE/Contents/Plugins $BUILD_DIR/sink_modules/portaudio_sink/audio_sink.dylib
